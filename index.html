@@ -1,1391 +1,443 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ProcureX AI — Purchase Comparison & Supplier Finder</title>
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-alt: #f1f5f9;
-      --text: #0f172a;
-      --muted: #475569;
-      --primary: #0f766e;
-      --primary-hover: #115e59;
-      --primary-soft: #ccfbf1;
-      --l1-bg: #dcfce7;
-      --l1-text: #166534;
-      --border: #e2e8f0;
-      --danger: #dc2626;
-      --radius: 12px;
-      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-    }
-
-    body.dark {
-      --bg: #0b1120;
-      --surface: #1e293b;
-      --surface-alt: #0f172a;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #14b8a6;
-      --primary-hover: #2dd4bf;
-      --primary-soft: rgba(20, 184, 166, 0.16);
-      --l1-bg: rgba(34, 197, 94, 0.2);
-      --l1-text: #86efac;
-      --border: #334155;
-      --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 3rem;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: var(--shadow);
-    }
-
-    .header-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0.9rem 1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .brand h1 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--primary);
-    }
-
-    .brand p {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .btn-ghost {
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 0.4rem 0.85rem;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 1rem;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 0.5rem;
-      overflow-x: auto;
-      padding-bottom: 0.4rem;
-      margin-bottom: 1rem;
-      scrollbar-width: none;
-    }
-
-    .tabs::-webkit-scrollbar { display: none; }
-
-    .tab-btn {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 0.5rem 1rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.15rem;
-      margin-bottom: 1rem;
-      box-shadow: var(--shadow);
-    }
-
-    .card h2 {
-      font-size: 1.05rem;
-      margin-bottom: 0.35rem;
-    }
-
-    .card p.sub {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 0.9rem;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 0.7rem;
-      margin-bottom: 0.85rem;
-    }
-
-    label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 0.25rem;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 0.6rem 0.75rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary);
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 0.5rem;
-    }
-
-    .btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 0.55rem 1rem;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn:hover { background: var(--primary-hover); }
-
-    .btn-secondary {
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: transparent;
-      color: var(--danger);
-      border: 1px solid var(--danger);
-      padding: 0.25rem 0.55rem;
-      font-size: 0.78rem;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      margin-top: 0.75rem;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-      min-width: 640px;
-    }
-
-    th, td {
-      border: 1px solid var(--border);
-      padding: 0.55rem 0.65rem;
-      text-align: left;
-    }
-
-    th {
-      background: var(--surface-alt);
-      font-weight: 700;
-    }
-
-    tr.l1-row td {
-      background: var(--l1-bg);
-      color: var(--l1-text);
-      font-weight: 600;
-    }
-
-    .badge-l1 {
-      display: inline-block;
-      background: #16a34a;
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 0.15rem 0.45rem;
-      border-radius: 5px;
-      margin-left: 0.3rem;
-    }
-
-    .summary-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 0.7rem;
-      margin-top: 0.85rem;
-    }
-
-    .stat-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.75rem;
-    }
-
-    .stat-box span {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .stat-box strong {
-      font-size: 1.05rem;
-      color: var(--text);
-    }
-
-    .rfq-output {
-      white-space: pre-wrap;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84rem;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.9rem;
-      margin-top: 0.75rem;
-    }
-
-    .link-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.65rem;
-      margin-top: 0.75rem;
-    }
-
-    .source-card {
-      display: block;
-      text-decoration: none;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.8rem;
-      color: var(--text);
-    }
-
-    .source-card:hover {
-      border-color: var(--primary);
-    }
-
-    .source-card strong {
-      display: block;
-      color: var(--primary);
-      font-size: 0.9rem;
-      margin-bottom: 0.2rem;
-    }
-
-    .source-card span {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .hidden { display: none !important; }
-
-    @media print {
-      header, .tabs, .no-print { display: none !important; }
-      body { background: #fff; color: #000; }
-      .card { box-shadow: none; border: 1px solid #ccc; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProcureX AI — Purchase Comparison, Supplier Finder & RFQ Builder</title>
+<style>
+:root{--primary:#0f766e;--primary-d:#0b5c56;--bg:#f3f6f6;--card:#fff;--text:#12201f;--muted:#5b6b6a;--border:#d7e0df;--input:#fff;--green:#16a34a;--greenbg:#dcfce7;--greentx:#14532d;--danger:#dc2626;--shadow:0 1px 3px rgba(0,0,0,.08)}
+html[data-theme="dark"]{--bg:#0d1514;--card:#16211f;--text:#e6f0ef;--muted:#93a8a6;--border:#2a3b39;--input:#0f1a18;--greenbg:#14532d;--greentx:#bbf7d0;--shadow:0 1px 3px rgba(0,0,0,.5)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;font-size:16px}
+header{background:var(--primary);color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{margin:0;font-size:1.1rem}
+header small{display:block;opacity:.85;font-size:.75rem}
+.icon-btn{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:8px 12px;font-size:16px;cursor:pointer;min-height:40px}
+nav{display:flex;gap:6px;padding:10px 10px 0;overflow-x:auto;background:var(--bg);position:sticky;top:0;z-index:5}
+nav button{flex:1 0 auto;white-space:nowrap;padding:11px 14px;border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px 10px 0 0;font-size:15px;font-weight:600;cursor:pointer}
+nav button.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+main{padding:12px;max-width:980px;margin:0 auto}
+.panel[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 10px;font-size:1.05rem;color:var(--primary)}
+html[data-theme="dark"] .card h2{color:#5eead4}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:600px){.grid{grid-template-columns:1fr 1fr}.grid .full{grid-column:1/-1}}
+label{display:block;font-size:.85rem;font-weight:600;margin-bottom:4px;color:var(--muted)}
+input,select,textarea{width:100%;font-size:16px;font-family:inherit;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--input);color:var(--text)}
+textarea{min-height:260px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.err{color:var(--danger);font-size:.8rem;min-height:1em;margin-top:2px}
+.btn{background:var(--primary);color:#fff;border:0;border-radius:8px;padding:11px 16px;font-size:16px;font-weight:600;cursor:pointer;min-height:44px}
+.btn:hover{background:var(--primary-d)}
+.btn.alt{background:transparent;color:var(--primary);border:1px solid var(--primary)}
+html[data-theme="dark"] .btn.alt{color:#5eead4;border-color:#5eead4}
+.btn.danger{background:var(--danger)}
+.btn.wa{background:#16a34a}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.9rem}
+th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-size:.78rem;text-transform:uppercase}
+tr.l1 td{background:var(--greenbg);color:var(--greentx)}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-weight:700;font-size:.8rem;background:var(--border);color:var(--text)}
+.badge.l1{background:var(--green);color:#fff}
+.summary{border:2px solid var(--green);background:var(--greenbg);color:var(--greentx);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.summary b{font-size:1.05rem}
+.summary div{margin-top:3px;font-size:.9rem}
+.group h3{margin:0 0 8px;font-size:1rem}
+.del{background:transparent;border:1px solid var(--danger);color:var(--danger);border-radius:6px;padding:5px 9px;cursor:pointer;font-size:14px}
+.links{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+@media(min-width:600px){.links{grid-template-columns:1fr 1fr}}
+.links a{display:block;text-align:center;text-decoration:none;background:var(--primary);color:#fff;padding:13px;border-radius:8px;font-weight:600}
+.links a.disabled{opacity:.45;pointer-events:none}
+.vendor{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-bottom:1px solid var(--border);padding:9px 0}
+.vendor:last-child{border-bottom:0}
+.vendor .info{min-width:0;overflow-wrap:anywhere}
+.vendor small{color:var(--muted);display:block}
+.empty{color:var(--muted);text-align:center;padding:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(30px);background:#111;color:#fff;padding:11px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90%;text-align:center;font-size:.95rem}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:.75rem;padding:10px 10px 30px}
+</style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <h1>ProcureX AI</h1>
-        <p>Purchase Comparison, Supplier Finder &amp; RFQ Builder</p>
+<header>
+  <div><h1>ProcureX AI</h1><small>Purchase Comparison · Supplier Finder · RFQ Builder</small></div>
+  <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark mode">🌙</button>
+</header>
+<nav role="tablist">
+  <button type="button" class="active" data-tab="compare" role="tab">Purchase Comparison</button>
+  <button type="button" data-tab="suppliers" role="tab">Find Suppliers</button>
+  <button type="button" data-tab="rfq" role="tab">RFQ Enquiry Draft</button>
+</nav>
+<main>
+<!-- TAB 1 -->
+<section class="panel" id="tab-compare">
+  <div class="card">
+    <h2>Add Vendor Quote</h2>
+    <form id="quoteForm" novalidate>
+      <div class="grid">
+        <div class="full"><label for="qItem">Item / Material Name *</label><input id="qItem" type="text" maxlength="120" autocomplete="off" placeholder="e.g. 4 sq mm copper cable"><div class="err" data-for="qItem"></div></div>
+        <div class="full"><label for="qVendor">Vendor / Supplier Name *</label><input id="qVendor" type="text" maxlength="120" autocomplete="off" placeholder="e.g. Sri Electricals"><div class="err" data-for="qVendor"></div></div>
+        <div><label for="qQty">Quantity *</label><input id="qQty" type="number" inputmode="decimal" min="0" step="any" placeholder="100"><div class="err" data-for="qQty"></div></div>
+        <div><label for="qRate">Unit Rate (INR) *</label><input id="qRate" type="number" inputmode="decimal" min="0" step="any" placeholder="85.50"><div class="err" data-for="qRate"></div></div>
+        <div><label for="qGst">GST %</label><select id="qGst"><option value="0">0%</option><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></div>
+        <div><label for="qFreight">Freight / Packing (INR)</label><input id="qFreight" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><div class="err" data-for="qFreight"></div></div>
+        <div class="full"><label for="qDelivery">Delivery (Days)</label><input id="qDelivery" type="number" inputmode="numeric" min="0" step="1" placeholder="7"><div class="err" data-for="qDelivery"></div></div>
       </div>
-      <button class="btn-ghost" id="themeBtn">Dark Mode</button>
+      <div class="row"><button class="btn" type="submit">Add &amp; Compare</button><button class="btn alt" type="button" id="qReset">Reset Form</button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Comparison (lowest landed cost first)</h2>
+    <div class="row" style="margin:0 0 12px"><button class="btn alt" type="button" id="exportBtn">Export CSV</button><button class="btn danger" type="button" id="clearBtn">Clear All</button></div>
+    <div id="results"></div>
+  </div>
+</section>
+
+<!-- TAB 2 -->
+<section class="panel" id="tab-suppliers" hidden>
+  <div class="card">
+    <h2>Find Suppliers</h2>
+    <div class="grid">
+      <div class="full"><label for="sItem">Item / Part / Material *</label><input id="sItem" type="text" maxlength="120" autocomplete="off" placeholder="e.g. MCB 32A"></div>
+      <div><label for="sLoc">Location / City</label><input id="sLoc" type="text" maxlength="80" autocomplete="off" placeholder="Kochi, Malappuram, India"></div>
+      <div><label for="sCat">Category</label><select id="sCat"><option value="">Any</option><option>Electrical</option><option>Electronics</option><option>Hardware</option><option>Raw Material</option><option>Tools</option></select></div>
     </div>
-  </header>
-
-  <main class="container">
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="compare">Purchase Comparison</button>
-      <button class="tab-btn" data-tab="suppliers">Find Suppliers</button>
-      <button class="tab-btn" data-tab="rfq">RFQ Enquiry Draft</button>
-    </nav>
-
-    <!-- TAB 1: PURCHASE COMPARISON -->
-    <section id="tab-compare">
-      <div class="card no-print">
-        <h2>Add Vendor Quotation</h2>
-        <p class="sub">Enter unit rate, quantity, GST %, freight, and delivery days to auto-rank L1 (lowest landed cost).</p>
-
-        <div class="grid">
-          <div>
-            <label for="itemName">Item / Material Name</label>
-            <input id="itemName" type="text" placeholder="e.g., 2.5 sq mm FR Cable" />
-          </div>
-          <div>
-            <label for="vendorName">Vendor / Supplier Name</label>
-            <input id="vendorName" type="text" placeholder="e.g., ABC Electricals, Kochi" />
-          </div>
-          <div>
-            <label for="qty">Quantity</label>
-            <input id="qty" type="number" min="1" value="1" />
-          </div>
-          <div>
-            <label for="unitRate">Unit Rate (INR)</label>
-            <input id="unitRate" type="number" min="0" step="0.01" placeholder="e.g., 1450" />
-          </div>
-          <div>
-            <label for="gst">GST (%)</label>
-            <select id="gst">
-              <option value="0">0%</option>
-              <option value="5">5%</option>
-              <option value="12">12%</option>
-              <option value="18" selected>18%</option>
-              <option value="28">28%</option>
-            </select>
-          </div>
-          <div>
-            <label for="freight">Freight / Packing (INR)</label>
-            <input id="freight" type="number" min="0" step="0.01" value="0" />
-          </div>
-          <div>
-            <label for="leadTime">Delivery (Days)</label>
-            <input id="leadTime" type="number" min="0" value="7" />
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <button class="btn" id="addQuoteBtn">Add to Comparison</button>
-          <button class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
-          <button class="btn btn-secondary" onclick="window.print()">Print / Save PDF</button>
-          <button class="btn btn-secondary" id="clearAllBtn">Clear All</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Comparative Statement (CST)</h2>
-        <p class="sub" id="cstItemLabel">All added quotations ranked by total landed cost (Incl. GST + Freight).</p>
-
-        <div class="summary-strip">
-          <div class="stat-box">
-            <span>Total Vendors</span>
-            <strong id="statVendors">0</strong>
-          </div>
-          <div class="stat-box">
-            <span>L1 Lowest Vendor</span>
-            <strong id="statL1Vendor">—</strong>
-          </div>
-          <div class="stat-box">
-            <span>L1 Landed Cost</span>
-            <strong id="statL1Cost">—</strong>
-          </div>
-          <div class="stat-box">
-            <span>Savings vs Highest</span>
-            <strong id="statSavings">—</strong>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Rank</th>
-                <th>Vendor</th>
-                <th>Item</th>
-                <th>Qty</th>
-                <th>Unit Rate (INR)</th>
-                <th>GST %</th>
-                <th>Freight (INR)</th>
-                <th>Total Landed (INR)</th>
-                <th>Delivery</th>
-                <th class="no-print">Action</th>
-              </tr>
-            </thead>
-            <tbody id="cstBody">
-              <tr>
-                <td colspan="10" style="text-align:center; color:var(--muted);">No quotations added yet. Add a vendor quote above to compare.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: FIND SUPPLIERS -->
-    <section id="tab-suppliers" class="hidden">
-      <div class="card">
-        <h2>Find Suppliers (Kerala, India &amp; Global)</h2>
-        <p class="sub">Type any product, spare part, or raw material to generate direct supplier search links across B2B portals and Google.</p>
-
-        <div class="grid">
-          <div>
-            <label for="searchProduct">Product / Spare Part / Spec</label>
-            <input id="searchProduct" type="text" placeholder="e.g., 24V DC Relay, SS 304 Bolt M8" />
-          </div>
-          <div>
-            <label for="searchLocation">Target Region / City</label>
-            <select id="searchLocation">
-              <option value="Kerala">Kerala</option>
-              <option value="Kochi Kerala">Kochi / Ernakulam</option>
-              <option value="Malappuram Kerala">Malappuram / Kozhikode</option>
-              <option value="Coimbatore Tamil Nadu">Coimbatore</option>
-              <option value="Chennai Tamil Nadu">Chennai</option>
-              <option value="India">Pan-India</option>
-              <option value="Global">International / Global</option>
-            </select>
-          </div>
-        </div>
-
-        <button class="btn" id="generateLinksBtn">Generate Supplier Links</button>
-
-        <div id="supplierLinks" class="link-grid"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: RFQ GENERATOR -->
-    <section id="tab-rfq" class="hidden">
-      <div class="card">
-        <h2>RFQ Enquiry Message Generator</h2>
-        <p class="sub">Generate a ready-to-send email or WhatsApp Request for Quotation (RFQ) message for suppliers.</p>
-
-        <div class="grid">
-          <div>
-            <label for="rfqItem">Item &amp; Specification</label>
-            <input id="rfqItem" type="text" placeholder="e.g., Digital Multimeter Fluke 101" />
-          </div>
-          <div>
-            <label for="rfqQty">Required Quantity</label>
-            <input id="rfqQty" type="text" placeholder="e.g., 10 Nos" />
-          </div>
-          <div>
-            <label for="rfqLocation">Delivery Location</label>
-            <input id="rfqLocation" type="text" placeholder="e.g., Kuttippuram, Malappuram" />
-          </div>
-          <div>
-            <label for="rfqDue">Quote Due Date</label>
-            <input id="rfqDue" type="date" />
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <button class="btn" id="buildRfqBtn">Generate RFQ</button>
-          <button class="btn btn-secondary" id="copyRfqBtn">Copy Message</button>
-        </div>
-
-        <div id="rfqOutput" class="rfq-output hidden"></div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    // Theme toggle
-    const themeBtn = document.getElementById("themeBtn");
-    function applyTheme(dark) {
-      document.body.classList.toggle("dark", dark);
-      themeBtn.textContent = dark ? "Light Mode" : "Dark Mode";
-      localStorage.setItem("procurexTheme", dark ? "dark" : "light");
-    }
-    applyTheme(localStorage.getItem("procurexTheme") === "dark");
-    themeBtn.addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
-
-    // Tabs
-    const tabBtns = document.querySelectorAll(".tab-btn");
-    const tabPanels = {
-compare: document.getElementById("tab-compare"),
-      suppliers: document.getElementById("tab-suppliers"),
-      rfq: document.getElementById("tab-rfq")
-    };
-    tabBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        tabBtns.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        Object.keys(tabPanels).forEach(k => {
-          tabPanels[k].classList.t<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ProcureX AI — Purchase Comparison & Supplier Finder</title>
-  <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-alt: #f1f5f9;
-      --text: #0f172a;
-      --muted: #475569;
-      --primary: #0f766e;
-      --primary-hover: #115e59;
-      --primary-soft: #ccfbf1;
-      --l1-bg: #dcfce7;
-      --l1-text: #166534;
-      --border: #e2e8f0;
-      --danger: #dc2626;
-      --radius: 12px;
-      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-    }
-
-    body.dark {
-      --bg: #0b1120;
-      --surface: #1e293b;
-      --surface-alt: #0f172a;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #14b8a6;
-      --primary-hover: #2dd4bf;
-      --primary-soft: rgba(20, 184, 166, 0.16);
-      --l1-bg: rgba(34, 197, 94, 0.2);
-      --l1-text: #86efac;
-      --border: #334155;
-      --shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding-bottom: 3rem;
-      transition: background 0.2s, color 0.2s;
-    }
-
-    header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: var(--shadow);
-    }
-
-    .header-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0.9rem 1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .brand h1 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--primary);
-    }
-
-    .brand p {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .btn-ghost {
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 0.4rem 0.85rem;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 1rem;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 0.5rem;
-      overflow-x: auto;
-      padding-bottom: 0.4rem;
-      margin-bottom: 1rem;
-      scrollbar-width: none;
-    }
-
-    .tabs::-webkit-scrollbar { display: none; }
-
-    .tab-btn {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 0.5rem 1rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.15rem;
-      margin-bottom: 1rem;
-      box-shadow: var(--shadow);
-    }
-
-    .card h2 {
-      font-size: 1.05rem;
-      margin-bottom: 0.35rem;
-    }
-
-    .card p.sub {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 0.9rem;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 0.7rem;
-      margin-bottom: 0.85rem;
-    }
-
-    label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 0.25rem;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 0.6rem 0.75rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary);
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-      margin-top: 0.5rem;
-    }
-
-    .btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 0.55rem 1rem;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn:hover { background: var(--primary-hover); }
-
-    .btn-secondary {
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: transparent;
-      color: var(--danger);
-      border: 1px solid var(--danger);
-      padding: 0.25rem 0.55rem;
-      font-size: 0.78rem;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      margin-top: 0.75rem;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-      min-width: 640px;
-    }
-
-    th, td {
-      border: 1px solid var(--border);
-      padding: 0.55rem 0.65rem;
-      text-align: left;
-    }
-
-    th {
-      background: var(--surface-alt);
-      font-weight: 700;
-    }
-
-    tr.l1-row td {
-      background: var(--l1-bg);
-      color: var(--l1-text);
-      font-weight: 600;
-    }
-
-    .badge-l1 {
-      display: inline-block;
-      background: #16a34a;
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 0.15rem 0.45rem;
-      border-radius: 5px;
-      margin-left: 0.3rem;
-    }
-
-    .summary-strip {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 0.7rem;
-      margin-top: 0.85rem;
-    }
-
-    .stat-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.75rem;
-    }
-
-    .stat-box span {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .stat-box strong {
-      font-size: 1.05rem;
-      color: var(--text);
-    }
-
-    .rfq-output {
-      white-space: pre-wrap;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84rem;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.9rem;
-      margin-top: 0.75rem;
-    }
-
-    .link-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.65rem;
-      margin-top: 0.75rem;
-    }
-
-    .source-card {
-      display: block;
-      text-decoration: none;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.8rem;
-      color: var(--text);
-    }
-
-    .source-card:hover {
-      border-color: var(--primary);
-    }
-
-    .source-card strong {
-      display: block;
-      color: var(--primary);
-      font-size: 0.9rem;
-      margin-bottom: 0.2rem;
-    }
-
-    .source-card span {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    .hidden { display: none !important; }
-
-    @media print {
-      header, .tabs, .no-print { display: none !important; }
-      body { background: #fff; color: #000; }
-      .card { box-shadow: none; border: 1px solid #ccc; }
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <h1>ProcureX AI</h1>
-        <p>Purchase Comparison, Supplier Finder &amp; RFQ Builder</p>
-      </div>
-      <button class="btn-ghost" id="themeBtn">Dark Mode</button>
+    <div class="links" id="searchLinks">
+      <a class="disabled" target="_blank" rel="noopener noreferrer" id="lnkIM" href="#">IndiaMART</a>
+      <a class="disabled" target="_blank" rel="noopener noreferrer" id="lnkTI" href="#">TradeIndia</a>
+      <a class="disabled" target="_blank" rel="noopener noreferrer" id="lnkG" href="#">Google: Suppliers &amp; Dealers</a>
+      <a class="disabled" target="_blank" rel="noopener noreferrer" id="lnkM" href="#">Google Maps</a>
     </div>
-  </header>
-
-  <main class="container">
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="compare">Purchase Comparison</button>
-      <button class="tab-btn" data-tab="suppliers">Find Suppliers</button>
-      <button class="tab-btn" data-tab="rfq">RFQ Enquiry Draft</button>
-    </nav>
-
-    <!-- TAB 1: PURCHASE COMPARISON -->
-    <section id="tab-compare">
-      <div class="card no-print">
-        <h2>Add Vendor Quotation</h2>
-        <p class="sub">Enter unit rate, quantity, GST %, freight, and delivery days to auto-rank L1 (lowest landed cost).</p>
-
-        <div class="grid">
-          <div>
-            <label for="itemName">Item / Material Name</label>
-            <input id="itemName" type="text" placeholder="e.g., 2.5 sq mm FR Cable" />
-          </div>
-          <div>
-            <label for="vendorName">Vendor / Supplier Name</label>
-            <input id="vendorName" type="text" placeholder="e.g., ABC Electricals, Kochi" />
-          </div>
-          <div>
-            <label for="qty">Quantity</label>
-            <input id="qty" type="number" min="1" value="1" />
-          </div>
-          <div>
-            <label for="unitRate">Unit Rate (INR)</label>
-            <input id="unitRate" type="number" min="0" step="0.01" placeholder="e.g., 1450" />
-          </div>
-          <div>
-            <label for="gst">GST (%)</label>
-            <select id="gst">
-              <option value="0">0%</option>
-              <option value="5">5%</option>
-              <option value="12">12%</option>
-              <option value="18" selected>18%</option>
-              <option value="28">28%</option>
-            </select>
-          </div>
-          <div>
-            <label for="freight">Freight / Packing (INR)</label>
-            <input id="freight" type="number" min="0" step="0.01" value="0" />
-          </div>
-          <div>
-            <label for="leadTime">Delivery (Days)</label>
-            <input id="leadTime" type="number" min="0" value="7" />
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <button class="btn" id="addQuoteBtn">Add to Comparison</button>
-          <button class="btn btn-secondary" id="exportCsvBtn">Export CSV</button>
-          <button class="btn btn-secondary" onclick="window.print()">Print / Save PDF</button>
-          <button class="btn btn-secondary" id="clearAllBtn">Clear All</button>
-        </div>
+    <div class="err" id="sMsg" style="margin-top:8px">Enter an item to activate the search links.</div>
+  </div>
+  <div class="card">
+    <h2>Save Vendor</h2>
+    <form id="vendorForm" novalidate>
+      <div class="grid">
+        <div><label for="vName">Vendor Name *</label><input id="vName" type="text" maxlength="120" autocomplete="off"></div>
+        <div><label for="vContact">Phone / Email / Link</label><input id="vContact" type="text" maxlength="160" autocomplete="off"></div>
+        <div class="full"><label for="vNote">Note (item, city, rating…)</label><input id="vNote" type="text" maxlength="160" autocomplete="off"></div>
       </div>
+      <div class="err" id="vErr"></div>
+      <div class="row"><button class="btn" type="submit">Save Vendor</button></div>
+    </form>
+  </div>
+  <div class="card"><h2>Saved Vendors</h2><div id="vendorList"></div></div>
+</section>
 
-      <div class="card">
-        <h2>Comparative Statement (CST)</h2>
-        <p class="sub" id="cstItemLabel">All added quotations ranked by total landed cost (Incl. GST + Freight).</p>
+<!-- TAB 3 -->
+<section class="panel" id="tab-rfq" hidden>
+  <div class="card">
+    <h2>RFQ Details</h2>
+    <div class="grid">
+      <div class="full"><label for="rItem">Item / Description *</label><input id="rItem" type="text" maxlength="200" autocomplete="off" placeholder="e.g. 4 sq mm FR copper cable, 90 m coil"></div>
+      <div><label for="rQty">Quantity &amp; Unit</label><input id="rQty" type="text" maxlength="60" autocomplete="off" placeholder="50 coils"></div>
+      <div><label for="rLoc">Delivery Location</label><input id="rLoc" type="text" maxlength="120" autocomplete="off" placeholder="Kuttipuram, Kerala"></div>
+      <div><label for="rDate">Required Delivery Date</label><input id="rDate" type="date"></div>
+      <div><label for="rPay">Payment Terms</label><input id="rPay" type="text" maxlength="80" autocomplete="off" placeholder="30 days credit"></div>
+      <div class="full"><label for="rSender">Sender Name / Company</label><input id="rSender" type="text" maxlength="120" autocomplete="off" placeholder="Your name, company"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Draft Message</h2>
+    <textarea id="rDraft" readonly aria-label="RFQ draft"></textarea>
+    <div class="row">
+      <button class="btn" type="button" id="copyBtn">Copy Message</button>
+      <button class="btn alt" type="button" id="mailBtn">Open in Email</button>
+      <button class="btn wa" type="button" id="waBtn">Share on WhatsApp</button>
+    </div>
+  </div>
+</section>
+</main>
+<footer>ProcureX AI · Data is stored only in this browser.</footer>
+<div id="toast" role="status" aria-live="polite"></div>
 
-        <div class="summary-strip">
-          <div class="stat-box">
-            <span>Total Vendors</span>
-            <strong id="statVendors">0</strong>
-          </div>
-          <div class="stat-box">
-            <span>L1 Lowest Vendor</span>
-            <strong id="statL1Vendor">—</strong>
-          </div>
-          <div class="stat-box">
-            <span>L1 Landed Cost</span>
-            <strong id="statL1Cost">—</strong>
-          </div>
-          <div class="stat-box">
-            <span>Savings vs Highest</span>
-            <strong id="statSavings">—</strong>
-          </div>
-        </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  'use strict';
+  var KEYS = { quotes: 'procurex_quotes', vendors: 'procurex_vendors', theme: 'procurex_theme' };
+  var memory = {};
+  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return memory[k] || null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { memory[k] = v; } }
+  function loadList(k) {
+    try { var p = JSON.parse(lsGet(k) || '[]'); return Array.isArray(p) ? p : []; } catch (e) { return []; }
+  }
+  function saveList(k, arr) { lsSet(k, JSON.stringify(arr)); }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  var fmtr;
+  try { fmtr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }); } catch (e) { fmtr = null; }
+  function inr(n) { return fmtr ? fmtr.format(n) : '₹' + n.toFixed(2); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  var toastTimer;
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Rank</th>
-                <th>Vendor</th>
-                <th>Item</th>
-                <th>Qty</th>
-                <th>Unit Rate (INR)</th>
-                <th>GST %</th>
-                <th>Freight (INR)</th>
-                <th>Total Landed (INR)</th>
-                <th>Delivery</th>
-                <th class="no-print">Action</th>
-              </tr>
-            </thead>
-            <tbody id="cstBody">
-              <tr>
-                <td colspan="10" style="text-align:center; color:var(--muted);">No quotations added yet. Add a vendor quote above to compare.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+  /* ---------- Theme ---------- */
+  function applyTheme(th) {
+    document.documentElement.setAttribute('data-theme', th);
+    $('themeBtn').textContent = th === 'dark' ? '☀️' : '🌙';
+  }
+  var savedTheme = lsGet(KEYS.theme);
+  if (savedTheme !== 'dark' && savedTheme !== 'light') {
+    savedTheme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  applyTheme(savedTheme);
+  $('themeBtn').addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next); lsSet(KEYS.theme, next);
+  });
 
-    <!-- TAB 2: FIND SUPPLIERS -->
-    <section id="tab-suppliers" class="hidden">
-      <div class="card">
-        <h2>Find Suppliers (Kerala, India &amp; Global)</h2>
-        <p class="sub">Type any product, spare part, or raw material to generate direct supplier search links across B2B portals and Google.</p>
+  /* ---------- Tabs ---------- */
+  var tabBtns = document.querySelectorAll('nav button');
+  function showTab(name) {
+    ['compare', 'suppliers', 'rfq'].forEach(function (n) { $('tab-' + n).hidden = (n !== name); });
+    Array.prototype.forEach.call(tabBtns, function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  Array.prototype.forEach.call(tabBtns, function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+  });
 
-        <div class="grid">
-          <div>
-            <label for="searchProduct">Product / Spare Part / Spec</label>
-            <input id="searchProduct" type="text" placeholder="e.g., 24V DC Relay, SS 304 Bolt M8" />
-          </div>
-          <div>
-            <label for="searchLocation">Target Region / City</label>
-            <select id="searchLocation">
-              <option value="Kerala">Kerala</option>
-              <option value="Kochi Kerala">Kochi / Ernakulam</option>
-              <option value="Malappuram Kerala">Malappuram / Kozhikode</option>
-              <option value="Coimbatore Tamil Nadu">Coimbatore</option>
-              <option value="Chennai Tamil Nadu">Chennai</option>
-              <option value="India">Pan-India</option>
-              <option value="Global">International / Global</option>
-            </select>
-          </div>
-        </div>
+  /* ---------- Tab 1: Purchase Comparison ---------- */
+  var quotes = loadList(KEYS.quotes).filter(function (q) {
+    return q && typeof q.total === 'number' && isFinite(q.total);
+  });
 
-        <button class="btn" id="generateLinksBtn">Generate Supplier Links</button>
+  function setErr(id, msg) {
+    var el = document.querySelector('.err[data-for="' + id + '"]'); if (el) el.textContent = msg || '';
+  }
+  function numVal(id) {
+    var raw = $(id).value.trim(); if (raw === '') return NaN; return Number(raw);
+  }
+  function validateQuote() {
+    var ok = true, v = {};
+    ['qItem', 'qVendor', 'qQty', 'qRate', 'qFreight', 'qDelivery'].forEach(function (id) { setErr(id, ''); });
+    v.item = $('qItem').value.trim(); v.vendor = $('qVendor').value.trim();
+    if (!v.item) { setErr('qItem', 'Item name is required.'); ok = false; }
+    if (!v.vendor) { setErr('qVendor', 'Vendor name is required.'); ok = false; }
+    v.qty = numVal('qQty');
+    if (!isFinite(v.qty) || v.qty <= 0) { setErr('qQty', 'Enter a quantity greater than 0.'); ok = false; }
+    v.rate = numVal('qRate');
+    if (!isFinite(v.rate) || v.rate < 0) { setErr('qRate', 'Enter a valid rate (0 or more).'); ok = false; }
+    v.gst = Number($('qGst').value); if (!isFinite(v.gst)) v.gst = 0;
+    var fr = $('qFreight').value.trim();
+    v.freight = fr === '' ? 0 : Number(fr);
+    if (!isFinite(v.freight) || v.freight < 0) { setErr('qFreight', 'Freight must be 0 or more.'); ok = false; }
+    var dl = $('qDelivery').value.trim();
+    v.days = dl === '' ? 0 : Number(dl);
+    if (!isFinite(v.days) || v.days < 0) { setErr('qDelivery', 'Days must be 0 or more.'); ok = false; }
+    return ok ? v : null;
+  }
 
-        <div id="supplierLinks" class="link-grid"></div>
-      </div>
-    </section>
+  function renderResults() {
+    var box = $('results');
+    if (!quotes.length) { box.innerHTML = '<div class="empty">No quotes yet. Add a vendor quote above.</div>'; return; }
+    var groups = {}, order = [];
+    quotes.forEach(function (q) {
+      var key = q.item.trim().toLowerCase();
+      if (!groups[key]) { groups[key] = []; order.push(key); }
+      groups[key].push(q);
+    });
+    var html = '';
+    order.forEach(function (key) {
+      var list = groups[key].slice().sort(function (a, b) { return a.total - b.total; });
+      var l1 = list[0], l2 = list[1];
+      var fastest = list.reduce(function (m, q) { return q.days < m.days ? q : m; }, list[0]);
+      html += '<div class="group"><h3>' + esc(l1.item) + '</h3>';
+      html += '<div class="summary"><b>🏆 L1: ' + esc(l1.vendor) + ' — ' + inr(l1.total) + '</b>';
+      if (l2) {
+        var sv = l2.total - l1.total, pct = l2.total > 0 ? (sv / l2.total) * 100 : 0;
+        html += '<div>Saves ' + inr(sv) + ' (' + pct.toFixed(1) + '%) vs L2 (' + esc(l2.vendor) + ')</div>';
+      } else { html += '<div>Add more vendors to see savings vs L2.</div>'; }
+      html += '<div>Fastest delivery: ' + esc(fastest.vendor) + ' (' + fastest.days + ' day' + (fastest.days === 1 ? '' : 's') + ')</div></div>';
+      html += '<div class="tablewrap"><table><thead><tr><th>Rank</th><th>Vendor</th><th>Qty</th><th>Rate</th><th>Base</th><th>GST</th><th>Freight</th><th>Total Landed</th><th>Per Unit</th><th>Days</th><th></th></tr></thead><tbody>';
+      list.forEach(function (q, i) {
+        html += '<tr' + (i === 0 ? ' class="l1"' : '') + '><td><span class="badge' + (i === 0 ? ' l1' : '') + '">L' + (i + 1) + '</span></td>' +
+          '<td>' + esc(q.vendor) + '</td><td>' + esc(q.qty) + '</td><td>' + inr(q.rate) + '</td><td>' + inr(q.base) + '</td>' +
+          '<td>' + inr(q.gstAmt) + ' (' + esc(q.gst) + '%)</td><td>' + inr(q.freight) + '</td><td><b>' + inr(q.total) + '</b></td>' +
+          '<td>' + inr(q.perUnit) + '</td><td>' + esc(q.days) + '</td>' +
+          '<td><button type="button" class="del" data-del="' + esc(q.id) + '">Delete</button></td></tr>';
+      });
+      html += '</tbody></table></div></div><hr style="border:0;border-top:1px solid var(--border);margin:14px 0">';
+    });
+    box.innerHTML = html;
+  }
 
-    <!-- TAB 3: RFQ GENERATOR -->
-    <section id="tab-rfq" class="hidden">
-      <div class="card">
-        <h2>RFQ Enquiry Message Generator</h2>
-        <p class="sub">Generate a ready-to-send email or WhatsApp Request for Quotation (RFQ) message for suppliers.</p>
-
-        <div class="grid">
-          <div>
-            <label for="rfqItem">Item &amp; Specification</label>
-            <input id="rfqItem" type="text" placeholder="e.g., Digital Multimeter Fluke 101" />
-          </div>
-          <div>
-            <label for="rfqQty">Required Quantity</label>
-            <input id="rfqQty" type="text" placeholder="e.g., 10 Nos" />
-          </div>
-          <div>
-            <label for="rfqLocation">Delivery Location</label>
-            <input id="rfqLocation" type="text" placeholder="e.g., Kuttippuram, Malappuram" />
-          </div>
-          <div>
-            <label for="rfqDue">Quote Due Date</label>
-            <input id="rfqDue" type="date" />
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <button class="btn" id="buildRfqBtn">Generate RFQ</button>
-          <button class="btn btn-secondary" id="copyRfqBtn">Copy Message</button>
-        </div>
-
-        <div id="rfqOutput" class="rfq-output hidden"></div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    // Theme toggle
-    const themeBtn = document.getElementById("themeBtn");
-    function applyTheme(dark) {
-      document.body.classList.toggle("dark", dark);
-      themeBtn.textContent = dark ? "Light Mode" : "Dark Mode";
-      localStorage.setItem("procurexTheme", dark ? "dark" : "light");
-    }
-    applyTheme(localStorage.getItem("procurexTheme") === "dark");
-    themeBtn.addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
-
-    // Tabs
-    const tabBtns = document.querySelectorAll(".tab-btn");
-    const tabPanels = {
-      compare: document.getElementById("tab-compare"),
-      suppliers: document.getElementById("tab-suppliers"),
-      rfq: document.getElementById("tab-rfq")
-    };
-    tabBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        tabBtns.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        Object.keys(tabPanels).forEach(k => {
-          tabPanels[k].classList.toggle("hidden", k !== btn.dataset.tab);
-        });
+  $('quoteForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = validateQuote(); if (!v) { toast('Please fix the highlighted fields.'); return; }
+    var base = v.qty * v.rate, gstAmt = base * v.gst / 100, total = base + gstAmt + v.freight;
+    quotes.push({ id: uid(), item: v.item, vendor: v.vendor, qty: v.qty, rate: v.rate, gst: v.gst, freight: v.freight, days: v.days,
+      base: base, gstAmt: gstAmt, total: total, perUnit: total / v.qty });
+    saveList(KEYS.quotes, quotes); renderResults();
+    $('qVendor').value = ''; $('qRate').value = ''; $('qFreight').value = ''; $('qDelivery').value = '';
+    $('qVendor').focus(); toast('Quote added.');
+  });
+  $('qReset').addEventListener('click', function () {
+    $('quoteForm').reset(); ['qItem', 'qVendor', 'qQty', 'qRate', 'qFreight', 'qDelivery'].forEach(function (id) { setErr(id, ''); });
+  });
+  $('results').addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.getAttribute) return;
+    var id = t.getAttribute('data-del'); if (!id) return;
+    quotes = quotes.filter(function (q) { return q.id !== id; });
+    saveList(KEYS.quotes, quotes); renderResults(); toast('Row deleted.');
+  });
+  $('clearBtn').addEventListener('click', function () {
+    if (!quotes.length) { toast('Nothing to clear.'); return; }
+    if (window.confirm('Delete all saved quotes?')) { quotes = []; saveList(KEYS.quotes, quotes); renderResults(); toast('All quotes cleared.'); }
+  });
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  $('exportBtn').addEventListener('click', function () {
+    if (!quotes.length) { toast('No data to export.'); return; }
+    var groups = {}, order = [];
+    quotes.forEach(function (q) { var k = q.item.trim().toLowerCase(); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(q); });
+    var rows = [['Item', 'Rank', 'Vendor', 'Quantity', 'Unit Rate (INR)', 'GST %', 'Base Total', 'GST Amount', 'Freight/Packing', 'Total Landed Cost', 'Per-Unit Landed Cost', 'Delivery Days']];
+    order.forEach(function (k) {
+      groups[k].slice().sort(function (a, b) { return a.total - b.total; }).forEach(function (q, i) {
+        rows.push([q.item, 'L' + (i + 1), q.vendor, q.qty, q.rate.toFixed(2), q.gst, q.base.toFixed(2), q.gstAmt.toFixed(2), q.freight.toFixed(2), q.total.toFixed(2), q.perUnit.toFixed(2), q.days]);
       });
     });
+    var csv = '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+    try {
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = 'procurex-comparison.csv'; document.body.appendChild(a); a.click();
+      setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+      toast('CSV exported.');
+    } catch (err) { toast('Export failed on this browser.'); }
+  });
 
-    // Purchase Comparison State
-    let quotes = JSON.parse(localStorage.getItem("procurexQuotes") || "[]");
+  /* ---------- Tab 2: Find Suppliers ---------- */
+  var vendors = loadList(KEYS.vendors).filter(function (v) { return v && v.name; });
 
-    function formatINR(num) {
-      return "₹" + Number(num).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function updateLinks() {
+    var item = $('sItem').value.trim(), loc = $('sLoc').value.trim(), cat = $('sCat').value;
+    var ids = ['lnkIM', 'lnkTI', 'lnkG', 'lnkM'];
+    if (!item) {
+      ids.forEach(function (id) { var a = $(id); a.classList.add('disabled'); a.setAttribute('href', '#'); a.setAttribute('aria-disabled', 'true'); });
+      $('sMsg').textContent = 'Enter an item to activate the search links.'; return;
     }
+    var core = item + (cat ? ' ' + cat : '');
+    var withLoc = core + (loc ? ' ' + loc : '');
+    var enc = encodeURIComponent;
+    $('lnkIM').setAttribute('href', 'https://dir.indiamart.com/search.mp?ss=' + enc(withLoc));
+    $('lnkTI').setAttribute('href', 'https://www.tradeindia.com/search.html?keyword=' + enc(withLoc));
+    $('lnkG').setAttribute('href', 'https://www.google.com/search?q=' + enc(core + ' suppliers and dealers' + (loc ? ' in ' + loc : '')));
+    $('lnkM').setAttribute('href', 'https://www.google.com/maps/search/' + enc(core + ' supplier' + (loc ? ' in ' + loc : '')));
+    ids.forEach(function (id) { var a = $(id); a.classList.remove('disabled'); a.removeAttribute('aria-disabled'); });
+    $('sMsg').textContent = '';
+  }
+  ['sItem', 'sLoc'].forEach(function (id) { $(id).addEventListener('input', updateLinks); });
+  $('sCat').addEventListener('change', updateLinks);
 
-    function saveQuotes() {
-      localStorage.setItem("procurexQuotes", JSON.stringify(quotes));
-      renderTable();
+  function renderVendors() {
+    var box = $('vendorList');
+    if (!vendors.length) { box.innerHTML = '<div class="empty">No saved vendors yet.</div>'; return; }
+    box.innerHTML = vendors.map(function (v) {
+      var c = v.contact ? esc(v.contact) : '';
+      var link = '';
+      if (/^https?:\/\//i.test(v.contact || '')) link = '<a href="' + esc(v.contact) + '" target="_blank" rel="noopener noreferrer">' + esc(v.contact) + '</a>';
+      else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.contact || '')) link = '<a href="mailto:' + esc(v.contact) + '">' + c + '</a>';
+      else if (/^[+\d][\d\s\-()]{6,}$/.test(v.contact || '')) link = '<a href="tel:' + esc((v.contact || '').replace(/[^\d+]/g, '')) + '">' + c + '</a>';
+      else link = c;
+      return '<div class="vendor"><div class="info"><b>' + esc(v.name) + '</b>' +
+        (link ? '<small>' + link + '</small>' : '') + (v.note ? '<small>' + esc(v.note) + '</small>' : '') +
+        '</div><button type="button" class="del" data-vdel="' + esc(v.id) + '">Remove</button></div>';
+    }).join('');
+  }
+  $('vendorForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('vName').value.trim();
+    if (!name) { $('vErr').textContent = 'Vendor name is required.'; return; }
+    $('vErr').textContent = '';
+    vendors.unshift({ id: uid(), name: name, contact: $('vContact').value.trim(), note: $('vNote').value.trim() });
+    saveList(KEYS.vendors, vendors); renderVendors();
+    $('vendorForm').reset(); toast('Vendor saved.');
+  });
+  $('vendorList').addEventListener('click', function (e) {
+    var id = e.target && e.target.getAttribute ? e.target.getAttribute('data-vdel') : null; if (!id) return;
+    vendors = vendors.filter(function (v) { return v.id !== id; });
+    saveList(KEYS.vendors, vendors); renderVendors(); toast('Vendor removed.');
+  });
+
+  /* ---------- Tab 3: RFQ ---------- */
+  function fmtDate(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
+    var p = s.split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    if (isNaN(d.getTime())) return s;
+    var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return d.getDate() + ' ' + m[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  function buildRfq() {
+    var item = $('rItem').value.trim(), qty = $('rQty').value.trim(), loc = $('rLoc').value.trim();
+    var date = fmtDate($('rDate').value), pay = $('rPay').value.trim(), sender = $('rSender').value.trim();
+    var subject = 'Request for Quotation (RFQ) – ' + (item || '[Item Description]');
+    var body = 'Dear Sir/Madam,\n\n' +
+      'Greetings' + (sender ? ' from ' + sender : '') + '.\n\n' +
+      'We are looking to procure the following and request your best quotation:\n\n' +
+      'Item / Description : ' + (item || '[Item Description]') + '\n' +
+      'Quantity           : ' + (qty || '[Quantity & Unit]') + '\n' +
+      'Delivery Location  : ' + (loc || '[Delivery Location]') + '\n' +
+      'Required By        : ' + (date || '[Required Delivery Date]') + '\n' +
+      'Payment Terms      : ' + (pay || '[Payment Terms]') + '\n\n' +
+      'Kindly include the following in your quotation:\n' +
+      '1. Unit rate and total price\n2. GST applicable\n3. Freight / packing charges\n' +
+      '4. Delivery lead time\n5. Quotation validity and warranty (if any)\n\n' +
+      'We look forward to your prompt response.\n\n' +
+      'Thanks & Regards,\n' + (sender || '[Sender Name / Company]');
+    return { subject: subject, body: body, full: 'Subject: ' + subject + '\n\n' + body, hasItem: !!item };
+  }
+  function updateDraft() { $('rDraft').value = buildRfq().full; }
+  ['rItem', 'rQty', 'rLoc', 'rDate', 'rPay', 'rSender'].forEach(function (id) {
+    $(id).addEventListener('input', updateDraft); $(id).addEventListener('change', updateDraft);
+  });
+  function needItem() {
+    if (!buildRfq().hasItem) { toast('Please enter the Item / Description first.'); $('rItem').focus(); return false; }
+    return true;
+  }
+  $('copyBtn').addEventListener('click', function () {
+    if (!needItem()) return;
+    var text = buildRfq().full;
+    function fallback() {
+      var ta = $('rDraft');
+      try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); var ok = document.execCommand('copy'); toast(ok ? 'Message copied.' : 'Copy failed — select and copy manually.'); }
+      catch (err) { toast('Copy failed — select and copy manually.'); }
     }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('Message copied.'); }, fallback);
+    } else { fallback(); }
+  });
+  $('mailBtn').addEventListener('click', function () {
+    if (!needItem()) return;
+    var r = buildRfq();
+    window.location.href = 'mailto:?subject=' + encodeURIComponent(r.subject) + '&body=' + encodeURIComponent(r.body);
+  });
+  $('waBtn').addEventListener('click', function () {
+    if (!needItem()) return;
+    var w = window.open('https://wa.me/?text=' + encodeURIComponent(buildRfq().full), '_blank', 'noopener');
+    if (!w) toast('Popup blocked — allow popups to share on WhatsApp.');
+  });
 
-    function renderTable() {
-      const tbody = document.getElementById("cstBody");
-      const sorted = [...quotes].sort((a, b) => a.total - b.total);
-
-      document.getElementById("statVendors").textContent = sorted.length;
-      if (sorted.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted);">No quotations added yet. Add a vendor quote above to compare.</td></tr>`;
-        document.getElementById("statL1Vendor").textContent = "—";
-        document.getElementById("statL1Cost").textContent = "—";
-        document.getElementById("statSavings").textContent = "—";
-        return;
-      }
-
-      const l1 = sorted[0];
-      const highest = sorted[sorted.length - 1];
-      document.getElementById("statL1Vendor").textContent = l1.vendor;
-      document.getElementById("statL1Cost").textContent = formatINR(l1.total);
-      document.getElementById("statSavings").textContent = formatINR(highest.total - l1.total);
-
-      tbody.innerHTML = sorted.map((q, idx) => {
-        const rank = "L" + (idx + 1);
-        const isL1 = idx === 0;
-        return `
-          <tr class="${isL1 ? "l1-row" : ""}">
-            <td>${rank}${isL1 ? '<span class="badge-l1">LOWEST</span>' : ""}</td>
-            <td>${escapeHtml(q.vendor)}</td>
-            <td>${escapeHtml(q.item)}</td>
-            <td>${q.qty}</td>
-            <td>${formatINR(q.unitRate)}</td>
-            <td>${q.gst}%</td>
-            <td>${formatINR(q.freight)}</td>
-            <td><strong>${formatINR(q.total)}</strong></td>
-            <td>${q.leadTime} days</td>
-            <td class="no-print"><button class="btn-danger" onclick="removeQuote(${q.id})">Remove</button></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
-    }
-
-    window.removeQuote = function(id) {
-      quotes = quotes.filter(q => q.id !== id);
-      saveQuotes();
-    };
-
-    document.getElementById("addQuoteBtn").addEventListener("click", () => {
-      const item = document.getElementById("itemName").value.trim() || "Unspecified Item";
-      const vendor = document.getElementById("vendorName").value.trim();
-      const qty = parseFloat(document.getElementById("qty").value) || 1;
-      const unitRate = parseFloat(document.getElementById("unitRate").value);
-      const gst = parseFloat(document.getElementById("gst").value) || 0;
-      const freight = parseFloat(document.getElementById("freight").value) || 0;
-      const leadTime = parseInt(document.getElementById("leadTime").value, 10) || 0;
-
-      if (!vendor || isNaN(unitRate)) {
-        alert("Please enter both Vendor Name and Unit Rate.");
-        return;
-      }
-
-      const base = qty * unitRate;
-      const tax = base * (gst / 100);
-      const total = base + tax + freight;
-
-      quotes.push({ id: Date.now(), item, vendor, qty, unitRate, gst, freight, leadTime, total });
-      document.getElementById("vendorName").value = "";
-      document.getElementById("unitRate").value = "";
-      document.getElementById("freight").value = "0";
-      saveQuotes();
-    });
-
-    document.getElementById("clearAllBtn").addEventListener("click", () => {
-      if (confirm("Clear all saved quotations?")) {
-        quotes = [];
-        saveQuotes();
-      }
-    });
-
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      if (!quotes.length) return alert("No quotations to export.");
-      const sorted = [...quotes].sort((a, b) => a.total - b.total);
-      const header = ["Rank", "Vendor", "Item", "Qty", "Unit Rate", "GST %", "Freight", "Total Landed", "Delivery Days"];
-      const rows = sorted.map((q, i) => [
-        "L" + (i + 1),
-        `"${q.vendor.replace(/"/g, '""')}"`,
-        `"${q.item.replace(/"/g, '""')}"`,
-        q.qty, q.unitRate, q.gst, q.freight, q.total.toFixed(2), q.leadTime
-      ].join(","));
-      const blob = new Blob([[header.join(","), ...rows].join("\n")], { type: "text/csv" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "purchase-comparison-statement.csv";
-      a.click();
-    });
-
-    // Supplier Finder Links
-    function buildSupplierLinks() {
-      const product = document.getElementById("searchProduct").value.trim() || "electrical spare parts";
-      const location = document.getElementById("searchLocation").value;
-      const qEnc = encodeURIComponent(`${product} supplier manufacturer distributor ${location}`);
-      const pEnc = encodeURIComponent(product);
-
-      const sources = [
-        {
-          title: "Google Supplier Search",
-          desc: `Direct search for ${product} in ${location}`,
-          url: `https://www.google.com/search?q=${qEnc}`
-        },
-        {
-          title: "Google Maps Near You",
-          desc: `Find local dealers & wholesalers (${location})`,
-          url: `https://www.google.com/maps/search/${encodeURIComponent(product + " supplier " + location)}`
-        },
-        {
-          title: "IndiaMART B2B",
-          desc: `Verified Indian suppliers & quotes for ${product}`,
-          url: `https://dir.indiamart.com/search.mp?ss=${pEnc}`
-        },
-        {
-          title: "TradeIndia",
-          desc: `Industrial dealers & bulk vendors`,
-          url: `https://www.tradeindia.com/search.html?keyword=${pEnc}`
-        },
-        {
-          title: "Moglix Industrial",
-          desc: `Benchmark GST pricing & stock check`,
-          url: `https://www.moglix.com/search?controller=search&s=${pEnc}`
-        },
-        {
-          title: "Alibaba Global",
-          desc: `International manufacturers & bulk MOQ`,
-          url: `https://www.alibaba.com/trade/search?SearchText=${pEnc}`
-        }
-      ];
-
-      document.getElementById("supplierLinks").innerHTML = sources.map(s => `
-        <a class="source-card" href="${s.url}" target="_blank" rel="noopener noreferrer">
-          <strong>${s.title}</strong>
-          <span>${escapeHtml(s.desc)}</span>
-        </a>
-      `).join("");
-    }
-
-    document.getElementById("generateLinksBtn").addEventListener("click", buildSupplierLinks);
-
-    // RFQ Generator
-    document.getElementById("buildRfqBtn").addEventListener("click", () => {
-      const item = document.getElementById("rfqItem").value.trim() || "[Item / Specification]";
-      const qty = document.getElementById("rfqQty").value.trim() || "[Quantity]";
-      const loc = document.getElementById("rfqLocation").value.trim() || "[Delivery Location]";
-      const due = document.getElementById("rfqDue").value || "Earliest convenience";
-
-      const msg = `Subject: Request for Quotation (RFQ) — ${item}
-
-Dear Sales Team,
-
-Please share your best competitive quotation for the following requirement:
-
-• Item / Specification: ${item}
-• Required Quantity: ${qty}
-• Delivery Location: ${loc}
-
-Kindly include the following details in your offer:
-1. Unit rate and applicable GST (%)
-2. Packing, forwarding, and freight charges
-3. Delivery lead time & stock availability
-4. Payment terms & quotation validity
-5. Warranty / datasheet (if applicable)
-
-Please send your quotation on or before: ${due}.
-
-Thank you & regards,
-Procurement Team`;
-
-      const out = document.getElementById("rfqOutput");
-      out.textContent = msg;
-      out.classList.remove("hidden");
-    });
-
-    document.getElementById("copyRfqBtn").addEventListener("click", () => {
-      const text = document.getElementById("rfqOutput").textContent;
-      if (!text) return alert("Generate an RFQ message first.");
-      navigator.clipboard.writeText(text).then(() => alert("RFQ message copied!"));
-    });
-
-    renderTable();
-    buildSupplierLinks();
-  </script>
+  /* ---------- Init ---------- */
+  renderResults(); renderVendors(); updateLinks(); updateDraft();
+});
+</script>
 </body>
 </html>
-￼Enteroggle("hidden", k !== btn.dataset.tab);
-        });
-      });
-    });
 
-    // Purchase Comparison State
-    let quotes = JSON.parse(localStorage.getItem("procurexQuotes") || "[]");
-
-    function formatINR(num) {
-      return "₹" + Number(num).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function saveQuotes() {
-      localStorage.setItem("procurexQuotes", JSON.stringify(quotes));
-      renderTable();
-    }
-
-    function renderTable() {
-      const tbody = document.getElementById("cstBody");
-      const sorted = [...quotes].sort((a, b) => a.total - b.total);
-
-      document.getElementById("statVendors").textContent = sorted.length;
-      if (sorted.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--muted);">No quotations added yet. Add a vendor quote above to compare.</td></tr>`;
-        document.getElementById("statL1Vendor").textContent = "—";
-        document.getElementById("statL1Cost").textContent = "—";
-        document.getElementById("statSavings").textContent = "—";
-        return;
-      }
-
-      const l1 = sorted[0];
-      const highest = sorted[sorted.length - 1];
-      document.getElementById("statL1Vendor").textContent = l1.vendor;
-      document.getElementById("statL1Cost").textContent = formatINR(l1.total);
-      document.getElementById("statSavings").textContent = formatINR(highest.total - l1.total);
-
-      tbody.innerHTML = sorted.map((q, idx) => {
-        const rank = "L" + (idx + 1);
-        const isL1 = idx === 0;
-        return `
-          <tr class="${isL1 ? "l1-row" : ""}">
-            <td>${rank}${isL1 ? '<span class="badge-l1">LOWEST</span>' : ""}</td>
-            <td>${escapeHtml(q.vendor)}</td>
-            <td>${escapeHtml(q.item)}</td>
-            <td>${q.qty}</td>
-            <td>${formatINR(q.unitRate)}</td>
-            <td>${q.gst}%</td>
-            <td>${formatINR(q.freight)}</td>
-            <td><strong>${formatINR(q.total)}</strong></td>
-            <td>${q.leadTime} days</td>
-            <td class="no-print"><button class="btn-danger" onclick="removeQuote(${q.id})">Remove</button></td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
-    }
-
-    window.removeQuote = function(id) {
-      quotes = quotes.filter(q => q.id !== id);
-      saveQuotes();
-    };
-
-    document.getElementById("addQuoteBtn").addEventListener("click", () => {
-      const item = document.getElementById("itemName").value.trim() || "Unspecified Item";
-      const vendor = document.getElementById("vendorName").value.trim();
-      const qty = parseFloat(document.getElementById("qty").value) || 1;
-      const unitRate = parseFloat(document.getElementById("unitRate").value);
-      const gst = parseFloat(document.getElementById("gst").value) || 0;
-      const freight = parseFloat(document.getElementById("freight").value) || 0;
-      const leadTime = parseInt(document.getElementById("leadTime").value, 10) || 0;
-
-      if (!vendor || isNaN(unitRate)) {
-        alert("Please enter both Vendor Name and Unit Rate.");
-        return;
-      }
-
-      const base = qty * unitRate;
-      const tax = base * (gst / 100);
-      const total = base + tax + freight;
-
-      quotes.push({ id: Date.now(), item, vendor, qty, unitRate, gst, freight, leadTime, total });
-      document.getElementById("vendorName").value = "";
-      document.getElementById("unitRate").value = "";
-      document.getElementById("freight").value = "0";
-      saveQuotes();
-    });
-
-    document.getElementById("clearAllBtn").addEventListener("click", () => {
-      if (confirm("Clear all saved quotations?")) {
-        quotes = [];
-        saveQuotes();
-      }
-    });
-
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      if (!quotes.length) return alert("No quotations to export.");
-      const sorted = [...quotes].sort((a, b) => a.total - b.total);
+ 
